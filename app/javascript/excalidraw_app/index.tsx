@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { Excalidraw, exportScene, CaptureUpdateAction } from "@excalidraw/excalidraw";
+import { Excalidraw, exportToBlob, CaptureUpdateAction } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
 import { binding, matches } from "../lib/shortcut_bindings.mjs";
@@ -60,13 +60,11 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 async function renderPngDataUrl(scene: Scene): Promise<string | null> {
   if (!scene.elements || scene.elements.length === 0) return null;
   try {
-    const blob = await exportScene({
-      type: "png",
-      data: {
-        elements: scene.elements,
-        appState: { viewBackgroundColor: scene.appState?.viewBackgroundColor },
-        files: scene.files,
-      },
+    const blob = await exportToBlob({
+      mimeType: "image/png",
+      elements: scene.elements,
+      appState: { viewBackgroundColor: scene.appState?.viewBackgroundColor },
+      files: scene.files,
     });
     if (!blob) return null;
     return await blobToDataUrl(blob);

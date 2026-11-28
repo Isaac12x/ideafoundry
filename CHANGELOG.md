@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The JavaScript dependency update retains Excalidraw 0.18.1 alongside PDF.js 6.5.438.
+
 - The Rails app now launches its local worker from `agent_runtime/`. See [local agent setup](docs/local-agent-runtime.md) for the Python environment and inference settings.
 - SQLCipher migration verifies an encrypted replacement before swapping the database file and no longer creates a plaintext backup. Migration and rekeying check for open database handles. Test databases now live under `tmp/`.
 - Markdown diagrams keep their source available to copy, and tab switches preserve Turbo history.
