@@ -13,13 +13,20 @@ module Api
           priority: params[:priority],
           raw_payload: parse_raw_data,
           attachments: normalized_files,
-          temporary_idea_id: temporary_idea_id_param
+          temporary_idea_id: temporary_idea_id_param,
+          notify_submission: true
         ).call
 
         render json: serialize_submission(result.submission, action: result.action, target: result.target_type),
                status: result.created? ? :created : :ok
       rescue ActiveRecord::RecordNotUnique
         render json: { error: "Duplicate submission (source + source_reference already exists)" }, status: :conflict
+      rescue ActiveRecord::RecordInvalid => error
+        if error.record.errors.of_kind?(:source_reference, :taken)
+          render json: { error: "Duplicate submission (source + source_reference already exists)" }, status: :conflict
+        else
+          render json: { errors: error.record.errors.full_messages }, status: :unprocessable_entity
+        end
       rescue ActiveRecord::RecordNotFound
         render json: { error: "Temporary idea id not found" }, status: :not_found
       end
