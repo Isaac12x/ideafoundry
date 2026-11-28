@@ -220,7 +220,7 @@ function ExcalidrawApp({ container, session, register }: Props) {
     });
     api.history.clear();
     const live = scene.elements.filter((el) => !el.isDeleted);
-    if (live.length) requestAnimationFrame(() => api.setViewport({ target: live as any, fit: "scale-down" }));
+    if (live.length) requestAnimationFrame(() => api.scrollToContent(live, { fitToContent: true }));
   }, [session]);
 
   // Tell the host the editor shows the requested drawing (open-latency measurement).
