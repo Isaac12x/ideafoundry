@@ -9,7 +9,7 @@ class IntakeSubmissionService
     end
   end
 
-  def initialize(user:, title: nil, body: nil, source: nil, source_reference: nil, priority: nil, raw_payload: nil, attachments: [], temporary_idea_id: nil)
+  def initialize(user:, title: nil, body: nil, source: nil, source_reference: nil, priority: nil, raw_payload: nil, attachments: [], temporary_idea_id: nil, notify_submission: false)
     @user = user
     @title = title
     @body = body
@@ -19,6 +19,7 @@ class IntakeSubmissionService
     @raw_payload = raw_payload
     @attachments = attachments
     @temporary_idea_id = temporary_idea_id
+    @notify_submission = notify_submission
   end
 
   def call
@@ -27,21 +28,32 @@ class IntakeSubmissionService
 
   private
 
-  attr_reader :attachments, :body, :priority, :raw_payload, :source, :source_reference, :temporary_idea_id, :title, :user
+  attr_reader :attachments, :body, :notify_submission, :priority, :raw_payload, :source, :source_reference, :temporary_idea_id, :title, :user
+
+  def notify_new_submission(submission)
+    Notification.notify!(
+      title: "New intake: #{submission.title}",
+      url: Rails.application.routes.url_helpers.submission_path(submission),
+      user: user
+    )
+  end
 
   def create_submission!
-    submission = user.submissions.build(title: resolved_title)
-    submission.append_intake_update!(
-      title: title,
-      body: body,
-      source: resolved_source,
-      source_reference: source_reference,
-      priority: resolved_priority,
-      raw_payload: raw_payload
-    )
-    attach_to_submission(submission)
+    Submission.transaction do
+      submission = user.submissions.build(title: resolved_title)
+      submission.append_intake_update!(
+        title: title,
+        body: body,
+        source: resolved_source,
+        source_reference: source_reference,
+        priority: resolved_priority,
+        raw_payload: raw_payload
+      )
+      attach_to_submission(submission)
+      notify_new_submission(submission) if notify_submission
 
-    Result.new(submission:, action: :created)
+      Result.new(submission:, action: :created)
+    end
   end
 
   def append_to_existing!
