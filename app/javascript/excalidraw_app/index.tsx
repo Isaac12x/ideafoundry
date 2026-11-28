@@ -296,7 +296,7 @@ function ExcalidrawApp({ container, session, register }: Props) {
 
       <Excalidraw
         initialData={initialData as any}
-        onExcalidrawAPI={(api) => {
+        excalidrawAPI={(api) => {
           apiRef.current = api;
         }}
         onChange={handleChange as any}
